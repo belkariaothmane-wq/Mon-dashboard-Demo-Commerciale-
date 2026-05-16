@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>MonAtelier – Démo</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#F4F2EE;
+  --white:#FFFFFF;
+  --text:#18170F;
+  --muted:#918E86;
+  --border:rgba(0,0,0,0.07);
+  --green:#1C6438;
+  --green-l:#EBF5EF;
+  --green-m:#3A9E65;
+  --red:#B83232;
+  --red-l:#FBEAEA;
+  --orange:#C45C0A;
+  --orange-l:#FEF1E8;
+  --blue:#1A4B8C;
+  --blue-l:#EAF0FA;
+  --r:18px;--rs:11px;
+}
+html,body{font-family:'Outfit',sans-serif;background:#D6D3CB;min-height:100vh;display:flex;justify-content:center;align-items:flex-start;padding:28px 12px 48px}
+ 
+/* PHONE */
+.phone{width:390px;background:var(--bg);border-radius:50px;overflow:hidden;box-shadow:0 40px 100px rgba(0,0,0,0.28),0 0 0 1px rgba(0,0,0,0.08),inset 0 1px 0 rgba(255,255,255,0.5);position:relative;display:flex;flex-direction:column;min-height:844px}
+ 
+/* STATUS BAR */
+.sbar{background:var(--white);padding:15px 28px 10px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
+.sbar-time{font-size:15px;font-weight:700;letter-spacing:-0.3px}
+.sbar-icons{font-size:11px;display:flex;gap:5px;align-items:center;font-weight:600}
+ 
+/* SCREENS */
+.screen{display:none;flex-direction:column;flex:1;overflow:hidden;animation:fadeUp 0.22s ease}
+.screen.active{display:flex}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+ 
+.scroll{flex:1;overflow-y:auto;padding-bottom:84px}
+.scroll::-webkit-scrollbar{display:none}
+ 
+/* BOTTOM NAV */
+.bnav{position:absolute;bottom:0;left:0;right:0;background:var(--white);border-top:1px solid var(--border);display:flex;padding:8px 0 22px;z-index:200;backdrop-filter:blur(10px)}
+.ntab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;border:none;background:none;font-family:'Outfit';padding:4px 0;transition:transform 0.12s}
+.ntab:active{transform:scale(0.88)}
+.ntab-ico{font-size:20px;position:relative;line-height:1}
+.ntab-lbl{font-size:10px;font-weight:500;color:var(--muted);transition:color 0.15s}
+.ntab.on .ntab-lbl{color:var(--green);font-weight:700}
+.nbadge{position:absolute;top:-3px;right:-6px;min-width:17px;height:17px;background:var(--red);border-radius:9px;border:2px solid var(--white);display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;color:white;padding:0 3px}
+ 
+/* NOTIFICATION BANNER */
+.notif-banner{position:absolute;top:0;left:16px;right:16px;background:var(--text);color:white;border-radius:0 0 18px 18px;padding:14px 16px;display:flex;gap:12px;align-items:center;z-index:500;transform:translateY(-100%);transition:transform 0.4s cubic-bezier(0.34,1.56,0.64,1)}
+.notif-banner.show{transform:translateY(0)}
+.notif-icon{font-size:22px;flex-shrink:0}
+.notif-text{flex:1}
+.notif-title{font-size:13px;font-weight:700}
+.notif-sub{font-size:11px;opacity:0.65;margin-top:1px}
+.notif-close{font-size:18px;cursor:pointer;opacity:0.5;padding:4px}
+ 
+/* HEADER BACK */
+.thead{background:var(--white);padding:14px 18px 12px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.tback{display:flex;align-items:center;gap:4px;font-size:14px;color:var(--green);font-weight:700;background:none;border:none;cursor:pointer;font-family:'Outfit';padding:0}
+.ttitle{font-size:14px;font-weight:700;color:var(--muted)}
+ 
+/* ─── HOME ─── */
+.home-top{background:var(--green);padding:22px 20px 32px;color:white;position:relative;overflow:hidden}
+.home-top::before{content:'';position:absolute;right:-40px;top:-40px;width:180px;height:180px;background:rgba(255,255,255,0.06);border-radius:50%}
+.home-top::after{content:'';position:absolute;right:20px;bottom:-60px;width:120px;height:120px;background:rgba(255,255,255,0.04);border-radius:50%}
+.htag{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,0.15);border-radius:20px;padding:4px 10px;font-size:11px;font-weight:600;margin-bottom:10px}
+.hname{font-size:26px;font-weight:900;letter-spacing:-0.8px;line-height:1.1}
+.hdate{font-size:12px;opacity:0.65;margin-top:5px;font-weight:400}
+ 
+/* IA FLOATING CARD */
+.ia-float{background:var(--white);margin:-16px 14px 0;border-radius:var(--r);box-shadow:0 8px 28px rgba(0,0,0,0.13);position:relative;z-index:10;overflow:hidden}
+.ia-head{background:#18170F;padding:13px 15px;display:flex;align-items:center;gap:9px}
+.ia-pill{background:var(--green);color:white;font-size:9px;font-weight:800;padding:3px 8px;border-radius:5px;letter-spacing:1px;text-transform:uppercase;flex-shrink:0;animation:pulse 2s ease infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.7}}
+.ia-htext{color:white;font-size:13px;font-weight:600;flex:1}
+.ia-hcount{background:var(--red);color:white;font-size:10px;font-weight:800;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+ 
+.ia-actions{padding:10px 12px;display:flex;flex-direction:column;gap:7px}
+.iabtn{display:flex;align-items:center;gap:10px;background:var(--bg);border:1.5px solid var(--border);border-radius:var(--rs);padding:11px 13px;cursor:pointer;font-family:'Outfit';text-align:left;width:100%;transition:all 0.15s;position:relative;overflow:hidden}
+.iabtn::after{content:'';position:absolute;inset:0;background:var(--green);opacity:0;transition:opacity 0.15s}
+.iabtn:active{transform:scale(0.97)}
+.iabtn:active::after{opacity:0.06}
+.iabtn-ico{font-size:19px;flex-shrink:0;z-index:1}
+.iabtn-body{flex:1;z-index:1}
+.iabtn-lbl{font-size:13px;font-weight:700;color:var(--text)}
+.iabtn-sub{font-size:11px;color:var(--muted);margin-top:1px}
+.iabtn-arr{color:var(--muted);font-size:16px;font-weight:700;z-index:1}
+.urgency-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;z-index:1}
+.dot-red{background:var(--red)}
+.dot-orange{background:var(--orange)}
+.dot-green{background:var(--green-m)}
+ 
+/* KPIs */
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:18px 14px 0}
+.kpi{background:var(--white);border-radius:var(--r);padding:15px;cursor:pointer;transition:transform 0.13s;border:1.5px solid transparent;position:relative;overflow:hidden}
+.kpi:active{transform:scale(0.95)}
+.kpi-danger{border-color:rgba(184,50,50,0.2)}
+.kpi-ico{font-size:22px;margin-bottom:7px}
+.kpi-val{font-size:24px;font-weight:900;letter-spacing:-0.8px;line-height:1}
+.kpi-lbl{font-size:11px;color:var(--muted);font-weight:500;margin-top:3px}
+.kpi-trend{font-size:11px;font-weight:700;margin-top:6px}
+.up{color:var(--green)}.dn{color:var(--red)}
+ 
+/* SECTION */
+.stitle{font-size:15px;font-weight:800;color:var(--text);padding:20px 14px 10px;display:flex;align-items:center;justify-content:space-between}
+.slink{font-size:12px;font-weight:700;color:var(--green);cursor:pointer}
+ 
+/* EVENTS */
+.events{padding:0 14px;display:flex;flex-direction:column;gap:8px}
+.ecard{background:var(--white);border-radius:var(--r);padding:14px;display:flex;gap:11px;align-items:flex-start;cursor:pointer;transition:transform 0.12s;border-left:4px solid}
+.ecard:active{transform:scale(0.97)}
+.ec-green{border-color:var(--green)}.ec-blue{border-color:var(--blue)}.ec-orange{border-color:var(--orange)}
+.etime{font-size:11px;font-weight:800;color:var(--muted);min-width:38px;padding-top:2px}
+.einfo{flex:1}
+.ename{font-size:13px;font-weight:700;color:var(--text)}
+.esub{font-size:11px;color:var(--muted);margin-top:2px}
+.earr{color:var(--muted);font-size:17px;align-self:center;font-weight:700}
+ 
+/* ─── CALENDAR ─── */
+.cal-wrap{background:var(--white);margin:0}
+.month-nav{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 10px}
+.mname{font-size:16px;font-weight:800}
+.mbtn{background:var(--bg);border:none;border-radius:9px;width:32px;height:32px;font-size:15px;cursor:pointer;font-weight:700;transition:transform 0.1s}
+.mbtn:active{transform:scale(0.9)}
+.dnames{display:grid;grid-template-columns:repeat(7,1fr);padding:0 8px;margin-bottom:4px}
+.dname{font-size:10px;font-weight:700;color:var(--muted);text-align:center;padding:4px 0}
+.cgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;padding:0 8px 12px}
+.cday{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;font-weight:500;border-radius:50%;cursor:pointer;transition:all 0.15s;position:relative;gap:1px}
+.cday:active{background:var(--green-l)}
+.cday.other{color:#CCC}
+.cday.today{background:var(--green);color:white;font-weight:900}
+.cday.busy{background:var(--green-l);color:var(--green);font-weight:700}
+.cday.has-dot::after{content:'';width:4px;height:4px;background:var(--green);border-radius:50%;position:absolute;bottom:3px}
+.cday.today.has-dot::after{background:white}
+.cal-events-list{padding:14px}
+.clevt{background:var(--bg);border-radius:var(--rs);padding:12px 13px;margin-bottom:8px;display:flex;gap:11px;align-items:center;cursor:pointer;border-left:4px solid var(--green);transition:transform 0.12s}
+.clevt:active{transform:scale(0.97)}
+.clevt.bl{border-color:var(--blue)}.clevt.or{border-color:var(--orange)}
+.cltime{font-size:11px;font-weight:800;color:var(--muted);min-width:42px}
+.clname{font-size:13px;font-weight:700;flex:1}
+.clsub{font-size:11px;color:var(--muted);margin-top:1px}
+ 
+/* ─── EMAILS ─── */
+.efilter{display:flex;gap:7px;padding:12px 14px;overflow-x:auto;flex-shrink:0}
+.efilter::-webkit-scrollbar{display:none}
+.chip{background:var(--white);border:1.5px solid var(--border);border-radius:20px;padding:6px 13px;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer;transition:all 0.15s;font-family:'Outfit';color:var(--muted)}
+.chip.on{background:var(--green);border-color:var(--green);color:white}
+.chip:active{transform:scale(0.95)}
+ 
+.email-list{padding:0 14px;display:flex;flex-direction:column;gap:8px}
+.mcard{background:var(--white);border-radius:var(--r);padding:13px 14px;cursor:pointer;display:flex;gap:11px;align-items:flex-start;transition:transform 0.12s;position:relative;overflow:hidden}
+.mcard.unread::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--green);border-radius:4px 0 0 4px}
+.mcard:active{transform:scale(0.97)}
+.mavt{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex-shrink:0}
+.mbody{flex:1;min-width:0}
+.mfrom{font-size:14px;font-weight:800;color:var(--text)}
+.msubj{font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mprev{font-size:11px;color:#C0BDB5;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mmeta{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex-shrink:0}
+.mtime{font-size:11px;color:var(--muted)}
+.mtag{font-size:9px;font-weight:800;padding:3px 8px;border-radius:5px;text-transform:uppercase;letter-spacing:0.5px}
+.tu{background:var(--red-l);color:var(--red)}
+.td{background:var(--blue-l);color:var(--blue)}
+.tp{background:var(--green-l);color:var(--green)}
+.tf{background:var(--orange-l);color:var(--orange)}
+.ta{background:var(--bg);color:var(--muted)}
+ 
+/* ─── EMAIL DETAIL ─── */
+.edetail-head{background:var(--white);padding:16px 18px;border-bottom:1px solid var(--border)}
+.edetail-subj{font-size:17px;font-weight:800;line-height:1.3;color:var(--text)}
+.edetail-from{font-size:12px;color:var(--muted);margin-top:5px}
+.edetail-body{background:var(--white);margin:12px 14px;border-radius:var(--r);padding:16px 18px;font-size:14px;line-height:1.75;color:var(--text)}
+.edetail-body p{margin-bottom:10px}
+.edetail-body p:last-child{margin:0}
+ 
+/* IA BUBBLE */
+.ia-bubble{margin:0 14px 10px;background:#18170F;border-radius:var(--r);padding:14px 15px;display:flex;gap:10px;align-items:flex-start;animation:fadeUp 0.3s ease}
+.iab-pill{background:var(--green);color:white;font-size:9px;font-weight:800;padding:3px 8px;border-radius:5px;letter-spacing:1px;text-transform:uppercase;flex-shrink:0;margin-top:1px}
+.iab-text{color:rgba(255,255,255,0.88);font-size:13px;line-height:1.55;flex:1}
+.iab-typing{display:flex;gap:4px;align-items:center;height:18px}
+.iab-typing span{width:6px;height:6px;background:rgba(255,255,255,0.5);border-radius:50%;animation:bounce 1.2s ease infinite}
+.iab-typing span:nth-child(2){animation-delay:0.2s}
+.iab-typing span:nth-child(3){animation-delay:0.4s}
+@keyframes bounce{0%,80%,100%{transform:translateY(0)}40%{transform:translateY(-6px)}}
+ 
+.reply-btns{padding:0 14px;display:flex;flex-direction:column;gap:8px}
+.rbtn{background:var(--green);color:white;border:none;border-radius:var(--rs);padding:14px;font-size:14px;font-weight:700;cursor:pointer;font-family:'Outfit';transition:transform 0.12s;display:flex;align-items:center;justify-content:center;gap:8px;width:100%}
+.rbtn:active{transform:scale(0.97)}
+.rbtn.ghost{background:var(--white);color:var(--text);border:1.5px solid var(--border)}
+.rbtn-spinner{width:16px;height:16px;border:2px solid rgba(255,255,255,0.3);border-top-color:white;border-radius:50%;animation:spin 0.7s linear infinite;display:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+ 
+/* ─── CHANTIER ─── */
+.chero{background:var(--green);padding:20px 18px 26px;color:white;position:relative;overflow:hidden}
+.chero::before{content:'';position:absolute;right:-30px;top:-30px;width:150px;height:150px;background:rgba(255,255,255,0.07);border-radius:50%}
+.cstatus{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,0.18);border-radius:20px;padding:5px 12px;font-size:11px;font-weight:700;margin-bottom:10px}
+.cstatus-dot{width:7px;height:7px;background:#7DEFA4;border-radius:50%;animation:blink 1.5s ease infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+.cname{font-size:21px;font-weight:900;letter-spacing:-0.4px}
+.caddr{font-size:12px;opacity:0.7;margin-top:4px}
+.cdates{font-size:11px;opacity:0.6;margin-top:8px;display:flex;gap:14px}
+ 
+.cbody{padding:14px;display:flex;flex-direction:column;gap:10px}
+.icard{background:var(--white);border-radius:var(--r);overflow:hidden}
+.ictitle{padding:11px 15px 10px;font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:0.7px;border-bottom:1px solid var(--border)}
+.irow{padding:12px 15px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);font-size:14px}
+.irow:last-child{border-bottom:none}
+.irlbl{color:var(--muted);font-size:12px}
+.irval{font-weight:700;color:var(--text)}
+ 
+.prog-wrap{padding:13px 15px}
+.prog-lbl{display:flex;justify-content:space-between;font-size:12px;margin-bottom:8px}
+.prog-lbl span:first-child{color:var(--muted);font-weight:500}
+.prog-lbl span:last-child{font-weight:800;color:var(--green)}
+.prog-track{background:var(--bg);border-radius:6px;height:9px;overflow:hidden}
+.prog-fill{background:var(--green);height:100%;border-radius:6px;transition:width 1.2s cubic-bezier(0.4,0,0.2,1)}
+ 
+.cklist{padding:0 15px 4px}
+.ckitem{display:flex;align-items:center;gap:11px;padding:12px 0;border-bottom:1px solid var(--border);cursor:pointer}
+.ckitem:last-child{border-bottom:none}
+.ckbox{width:23px;height:23px;border-radius:7px;border:2px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all 0.2s;font-size:13px}
+.ckbox.done{background:var(--green);border-color:var(--green);color:white}
+.cklbl{font-size:14px;color:var(--text);transition:all 0.2s}
+.cklbl.done{text-decoration:line-through;color:var(--muted)}
+ 
+.bigbtn{margin:0 14px 14px;background:var(--green);color:white;border:none;border-radius:var(--r);padding:17px;font-size:16px;font-weight:800;cursor:pointer;font-family:'Outfit';width:calc(100% - 28px);display:flex;align-items:center;justify-content:center;gap:9px;transition:transform 0.12s;position:relative;overflow:hidden}
+.bigbtn:active{transform:scale(0.97)}
+.bigbtn::after{content:'';position:absolute;inset:0;background:white;opacity:0;transition:opacity 0.15s}
+.bigbtn:active::after{opacity:0.1}
+ 
+/* ─── IMPAYÉS ─── */
+.imphero{background:var(--red);padding:22px 18px 28px;color:white;position:relative;overflow:hidden}
+.imphero::before{content:'';position:absolute;right:-40px;top:-40px;width:160px;height:160px;background:rgba(255,255,255,0.07);border-radius:50%}
+.imptlbl{font-size:13px;opacity:0.8;font-weight:500}
+.imptval{font-size:38px;font-weight:900;letter-spacing:-1.5px;margin-top:2px;line-height:1}
+.imptsub{font-size:12px;opacity:0.6;margin-top:5px}
+ 
+.implist{padding:14px;display:flex;flex-direction:column;gap:10px}
+.impcard{background:var(--white);border-radius:var(--r);padding:15px;cursor:pointer;transition:transform 0.12s}
+.impcard:active{transform:scale(0.97)}
+.impcard-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+.impname{font-size:15px;font-weight:800}
+.impdesc{font-size:11px;color:var(--muted);margin-top:2px}
+.impmnt{font-size:20px;font-weight:900;color:var(--red);text-align:right}
+.impdate{font-size:11px;font-weight:700;text-align:right;margin-top:2px}
+.late-r{color:var(--red)}.late-o{color:var(--orange)}
+.impbtns{display:flex;gap:8px;margin-top:12px}
+.impbtn{flex:1;padding:11px;border-radius:var(--rs);font-size:13px;font-weight:700;cursor:pointer;font-family:'Outfit';border:none;transition:transform 0.1s;display:flex;align-items:center;justify-content:center;gap:5px}
+.impbtn:active{transform:scale(0.95)}
+.impbtn.p{background:var(--red);color:white}
+.impbtn.g{background:var(--bg);color:var(--text);border:1.5px solid var(--border)}
+ 
+/* ─── TOAST ─── */
+.toast{position:absolute;bottom:92px;left:12px;right:12px;background:#18170F;color:white;padding:13px 16px;border-radius:14px;font-size:13px;font-weight:600;opacity:0;transform:translateY(10px);transition:all 0.3s cubic-bezier(0.34,1.56,0.64,1);z-index:1000;pointer-events:none;display:flex;align-items:center;gap:9px}
+.toast.show{opacity:1;transform:translateY(0)}
+.toast-ico{font-size:18px;flex-shrink:0}
+ 
+/* ─── RIPPLE ─── */
+.ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,0.25);transform:scale(0);animation:rip 0.5s ease;pointer-events:none}
+@keyframes rip{to{transform:scale(4);opacity:0}}
+</style>
+</head>
+<body>
+<div class="phone" id="phone">
+ 
+  <!-- STATUS BAR -->
+  <div class="sbar">
+    <span class="sbar-time" id="clock">9:41</span>
+    <div class="sbar-icons"><span>●●●●</span><span>WiFi</span><span>🔋</span></div>
+  </div>
+ 
+  <!-- NOTIFICATION BANNER -->
+  <div class="notif-banner" id="notif">
+    <div class="notif-icon" id="notif-icon">📬</div>
+    <div class="notif-text">
+      <div class="notif-title" id="notif-title">Nouveau mail</div>
+      <div class="notif-sub" id="notif-sub">M. Leblanc – Contestation facture</div>
+    </div>
+    <div class="notif-close" onclick="closeNotif()">✕</div>
+  </div>
+ 
+  <!-- ══════════════════════════════
+       ACCUEIL
+  ══════════════════════════════ -->
+  <div class="screen active" id="s-home">
+    <div class="scroll">
+      <div class="home-top">
+        <div class="htag">🔨 MonAtelier</div>
+        <div class="hname">Bonjour Martin 👋</div>
+        <div class="hdate">Vendredi 16 mai · Plombier · Île-de-France</div>
+      </div>
+ 
+      <!-- IA CARD -->
+      <div class="ia-float">
+        <div class="ia-head">
+          <div class="ia-pill">IA</div>
+          <div class="ia-htext">3 actions préparées pour vous</div>
+          <div class="ia-hcount">3</div>
+        </div>
+        <div class="ia-actions">
+          <button class="iabtn" onclick="go('s-impaye')">
+            <span class="urgency-dot dot-red"></span>
+            <span class="iabtn-ico">🔴</span>
+            <div class="iabtn-body">
+              <div class="iabtn-lbl">Relancer M. Leblanc</div>
+              <div class="iabtn-sub">Impayé 1 240 € · 32 jours · Brouillon prêt</div>
+            </div>
+            <span class="iabtn-arr">›</span>
+          </button>
+          <button class="iabtn" onclick="go('s-email-detail', 'rousseau')">
+            <span class="urgency-dot dot-orange"></span>
+            <span class="iabtn-ico">✉️</span>
+            <div class="iabtn-body">
+              <div class="iabtn-lbl">Répondre à Mme Rousseau</div>
+              <div class="iabtn-sub">Devis salle de bain · Réponse IA prête</div>
+            </div>
+            <span class="iabtn-arr">›</span>
+          </button>
+          <button class="iabtn" onclick="go('s-chantier')">
+            <span class="urgency-dot dot-green"></span>
+            <span class="iabtn-ico">🧾</span>
+            <div class="iabtn-body">
+              <div class="iabtn-lbl">Valider facture Dumont</div>
+              <div class="iabtn-sub">Chantier terminé · 2 340 € · Prêt à envoyer</div>
+            </div>
+            <span class="iabtn-arr">›</span>
+          </button>
+        </div>
+      </div>
+ 
+      <!-- KPIs -->
+      <div class="kpis">
+        <div class="kpi" onclick="toast('💶 CA mai : 14 820 € (+12% vs avril)')">
+          <div class="kpi-ico">💶</div>
+          <div class="kpi-val">14 820€</div>
+          <div class="kpi-lbl">CA ce mois</div>
+          <div class="kpi-trend up">↑ +12% vs avril</div>
+        </div>
+        <div class="kpi kpi-danger" onclick="go('s-impaye')">
+          <div class="kpi-ico">⚠️</div>
+          <div class="kpi-val" style="color:var(--red)">3 240€</div>
+          <div class="kpi-lbl">Impayés</div>
+          <div class="kpi-trend dn">3 factures en retard</div>
+        </div>
+        <div class="kpi" onclick="go('s-emails')">
+          <div class="kpi-ico">✉️</div>
+          <div class="kpi-val">5</div>
+          <div class="kpi-lbl">Mails à lire</div>
+          <div class="kpi-trend" style="color:var(--blue)">Triés par l'IA</div>
+        </div>
+        <div class="kpi" onclick="toast('📄 4 devis en attente · Valeur totale : 8 650 €')">
+          <div class="kpi-ico">📄</div>
+          <div class="kpi-val">4</div>
+          <div class="kpi-lbl">Devis envoyés</div>
+          <div class="kpi-trend up">65% acceptés</div>
+        </div>
+      </div>
+ 
+      <!-- AUJOURD'HUI -->
+      <div class="stitle">
+        Aujourd'hui
+        <span class="slink" onclick="go('s-calendar')">Voir le calendrier →</span>
+      </div>
+      <div class="events">
+        <div class="ecard ec-green" onclick="go('s-chantier')">
+          <div class="etime">08:00</div>
+          <div class="einfo">
+            <div class="ename">🔨 Chantier Dumont</div>
+            <div class="esub">12 rue des Lilas, Paris 19e</div>
+          </div>
+          <div class="earr">›</div>
+        </div>
+        <div class="ecard ec-blue" onclick="toast('📅 RDV confirmé · Mme Rousseau · Vincennes · 14h30')">
+          <div class="etime">14:30</div>
+          <div class="einfo">
+            <div class="ename">📋 RDV devis Rousseau</div>
+            <div class="esub">Vincennes · Salle de bain</div>
+          </div>
+          <div class="earr">›</div>
+        </div>
+        <div class="ecard ec-orange" onclick="go('s-email-detail','devis')">
+          <div class="etime">17:00</div>
+          <div class="einfo">
+            <div class="ename">📄 Devis Garage Automotive</div>
+            <div class="esub">Préparé par l'IA · À valider</div>
+          </div>
+          <div class="earr">›</div>
+        </div>
+      </div>
+      <div style="height:16px"></div>
+    </div>
+  </div>
+ 
+  <!-- ══════════════════════════════
+       CALENDRIER
+  ══════════════════════════════ -->
+  <div class="screen" id="s-calendar">
+    <div class="thead">
+      <button class="tback" onclick="go('s-home')">‹ Accueil</button>
+      <span class="ttitle">Calendrier</span>
+      <span style="width:70px"></span>
+    </div>
+    <div class="scroll">
+      <div class="cal-wrap">
+        <div class="month-nav">
+          <button class="mbtn" onclick="toast('◀ Avril 2025')">‹</button>
+          <span class="mname">Mai 2025</span>
+          <button class="mbtn" onclick="toast('▶ Juin 2025')">›</button>
+        </div>
+        <div class="dnames">
+          <div class="dname">L</div><div class="dname">M</div><div class="dname">M</div>
+          <div class="dname">J</div><div class="dname">V</div><div class="dname">S</div><div class="dname">D</div>
+        </div>
+        <div class="cgrid">
+          <div class="cday other"></div><div class="cday other"></div>
+          <div class="cday">1</div><div class="cday">2</div><div class="cday">3</div>
+          <div class="cday other" style="color:#ddd">4</div><div class="cday other" style="color:#ddd">5</div>
+          <div class="cday busy has-dot" onclick="toast('6 mai · Chantier Bernard · Matin')">6</div>
+          <div class="cday busy has-dot" onclick="toast('7 mai · Chantier Bernard · Journée')">7</div>
+          <div class="cday busy has-dot" onclick="toast('8 mai · Chantier Bernard · Fin + réception')">8</div>
+          <div class="cday" onclick="toast('9 mai · Libre')">9</div>
+          <div class="cday" onclick="toast('10 mai · Libre')">10</div>
+          <div class="cday other" style="color:#ddd">11</div><div class="cday other" style="color:#ddd">12</div>
+          <div class="cday busy has-dot" onclick="toast('13 mai · RDV Fontaine · 10h')">13</div>
+          <div class="cday busy has-dot" onclick="toast('14 mai · Chantier Dumont · Début')">14</div>
+          <div class="cday busy has-dot" onclick="toast('15 mai · Chantier Dumont · Suite')">15</div>
+          <div class="cday today has-dot" onclick="toast('Aujourd\'hui · Chantier Dumont + RDV Rousseau')">16</div>
+          <div class="cday has-dot" onclick="toast('17 mai · Devis à envoyer')">17</div>
+          <div class="cday other" style="color:#ddd">18</div><div class="cday other" style="color:#ddd">19</div>
+          <div class="cday busy has-dot" onclick="toast('20 mai · Chantier Girard · Boulogne')">20</div>
+          <div class="cday" onclick="toast('21 mai · Libre')">21</div>
+          <div class="cday has-dot" onclick="toast('22 mai · RDV Copropriété Voltaire · 10h')">22</div>
+          <div class="cday busy has-dot" onclick="toast('23 mai · Chantier SCI Normandie · Matin')">23</div>
+          <div class="cday busy has-dot" onclick="toast('24 mai · Chantier SCI Normandie · Fin')">24</div>
+          <div class="cday other" style="color:#ddd">25</div><div class="cday other" style="color:#ddd">26</div>
+          <div class="cday" onclick="toast('27 mai · Libre')">27</div>
+          <div class="cday" onclick="toast('28 mai · Libre')">28</div>
+          <div class="cday has-dot" onclick="toast('29 mai · Devis Garage Automotive · Suivi')">29</div>
+          <div class="cday" onclick="toast('30 mai · Libre')">30</div>
+          <div class="cday" onclick="toast('31 mai · Libre')">31</div>
+          <div class="cday other"></div><div class="cday other"></div>
+        </div>
+      </div>
+      <div class="cal-events-list">
+        <div style="font-size:12px;font-weight:800;color:var(--muted);margin-bottom:10px;text-transform:uppercase;letter-spacing:0.6px">Vendredi 16 mai — Aujourd'hui</div>
+        <div class="clevt" onclick="go('s-chantier')">
+          <div class="cltime">08:00</div>
+          <div><div class="clname">🔨 Chantier Dumont</div><div class="clsub">Paris 19e · Robinetterie · Journée</div></div>
+        </div>
+        <div class="clevt bl" onclick="toast('RDV confirmé · Mme Rousseau · Vincennes · Salle de bain')">
+          <div class="cltime">14:30</div>
+          <div><div class="clname">📋 RDV devis Rousseau</div><div class="clsub">Vincennes · Salle de bain</div></div>
+        </div>
+        <div class="clevt or" onclick="go('s-email-detail','devis')">
+          <div class="cltime">17:00</div>
+          <div><div class="clname">📄 Devis Garage Automotive</div><div class="clsub">À valider et envoyer</div></div>
+        </div>
+        <div style="font-size:12px;font-weight:800;color:var(--muted);margin:16px 0 10px;text-transform:uppercase;letter-spacing:0.6px">Semaine prochaine</div>
+        <div class="clevt" onclick="toast('Chantier Girard · Lundi 20 mai · 9h · Boulogne-Billancourt')">
+          <div class="cltime">Lun 20</div>
+          <div><div class="clname">🔧 Chantier Girard</div><div class="clsub">Boulogne · Fuite cuisine</div></div>
+        </div>
+        <div class="clevt bl" onclick="toast('RDV Copropriété Voltaire · Mer 22 mai · 10h · Colonne montante')">
+          <div class="cltime">Mer 22</div>
+          <div><div class="clname">📋 RDV Copropriété Voltaire</div><div class="clsub">Colonne montante · Devis à préparer</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+ 
+  <!-- ══════════════════════════════
+       LISTE EMAILS
+  ══════════════════════════════ -->
+  <div class="screen" id="s-emails">
+    <div class="thead">
+      <button class="tback" onclick="go('s-home')">‹ Accueil</button>
+      <span class="ttitle">Messagerie</span>
+      <span style="width:70px;font-size:11px;color:var(--green);font-weight:700;text-align:right">5 non lus</span>
+    </div>
+    <div class="efilter">
+      <button class="chip on" onclick="filterMails(this,'all')">Tous (5)</button>
+      <button class="chip" onclick="filterMails(this,'urgent')">🔴 Urgent</button>
+      <button class="chip" onclick="filterMails(this,'devis')">Devis</button>
+      <button class="chip" onclick="filterMails(this,'paiement')">Paiement</button>
+      <button class="chip" onclick="filterMails(this,'fourni')">Fournisseur</button>
+    </div>
+    <div class="scroll">
+      <div class="email-list" id="mail-list">
+        <div class="mcard unread" data-cat="urgent" onclick="go('s-email-detail','leblanc')">
+          <div class="mavt" style="background:var(--red-l);color:var(--red)">LB</div>
+          <div class="mbody">
+            <div class="mfrom">M. Leblanc</div>
+            <div class="msubj">Contestation facture #089</div>
+            <div class="mprev">Bonjour, je conteste le montant car les joints...</div>
+          </div>
+          <div class="mmeta"><span class="mtime">9h14</span><span class="mtag tu">Urgent</span></div>
+        </div>
+        <div class="mcard unread" data-cat="devis" onclick="go('s-email-detail','rousseau')">
+          <div class="mavt" style="background:var(--blue-l);color:var(--blue)">RO</div>
+          <div class="mbody">
+            <div class="mfrom">Mme Rousseau</div>
+            <div class="msubj">Question sur le devis salle de bain</div>
+            <div class="mprev">Bonjour Martin, j'aurais une question sur la pose...</div>
+          </div>
+          <div class="mmeta"><span class="mtime">8h42</span><span class="mtag td">Devis</span></div>
+        </div>
+        <div class="mcard unread" data-cat="devis" onclick="go('s-email-detail','devis')">
+          <div class="mavt" style="background:var(--orange-l);color:var(--orange)">GA</div>
+          <div class="mbody">
+            <div class="mfrom">Garage Automotive</div>
+            <div class="msubj">Demande d'intervention plomberie</div>
+            <div class="mprev">Bonjour, nous aurions besoin d'une intervention...</div>
+          </div>
+          <div class="mmeta"><span class="mtime">Hier</span><span class="mtag td">Devis</span></div>
+        </div>
+        <div class="mcard" data-cat="paiement" onclick="toast('✅ Paiement reçu · M. Fontaine · 1 850 € · Facture #086 soldée')">
+          <div class="mavt" style="background:var(--green-l);color:var(--green)">BNP</div>
+          <div class="mbody">
+            <div class="mfrom">Virement reçu — BNP</div>
+            <div class="msubj">Paiement M. Fontaine 1 850 €</div>
+            <div class="mprev">Votre compte a été crédité de 1 850,00 €...</div>
+          </div>
+          <div class="mmeta"><span class="mtime">Hier</span><span class="mtag tp">Paiement</span></div>
+        </div>
+        <div class="mcard" data-cat="fourni" onclick="toast('📦 Carrelages Auchan · Commande #4482 · Livraison demain matin')">
+          <div class="mavt" style="background:var(--orange-l);color:var(--orange)">CA</div>
+          <div class="mbody">
+            <div class="mfrom">Carrelages Auchan Pro</div>
+            <div class="msubj">Commande #4482 expédiée</div>
+            <div class="mprev">Votre commande est en route. Livraison prévue...</div>
+          </div>
+          <div class="mmeta"><span class="mtime">8h05</span><span class="mtag tf">Fournisseur</span></div>
+        </div>
+      </div>
+      <div style="height:16px"></div>
+    </div>
+  </div>
+ 
+  <!-- ══════════════════════════════
+       EMAIL DETAIL
+  ══════════════════════════════ -->
+  <div class="screen" id="s-email-detail">
+    <div class="thead">
+      <button class="tback" onclick="go('s-emails')">‹ Mails</button>
+      <span class="ttitle">Message</span>
+      <span style="width:70px"></span>
+    </div>
+    <div class="scroll" id="email-scroll">
+      <div id="email-content"></div>
+    </div>
+  </div>
+ 
+  <!-- ══════════════════════════════
+       CHANTIER
+  ══════════════════════════════ -->
+  <div class="screen" id="s-chantier">
+    <div class="scroll">
+      <div style="position:relative">
+        <button class="tback" onclick="go('s-home')" style="position:absolute;top:14px;left:14px;z-index:5;background:rgba(255,255,255,0.18);border-radius:20px;padding:6px 14px;color:white;backdrop-filter:blur(4px)">‹ Retour</button>
+        <div class="chero">
+          <div style="height:34px"></div>
+          <div class="cstatus"><div class="cstatus-dot"></div> En cours</div>
+          <div class="cname">Chantier Dumont</div>
+          <div class="caddr">📍 12 rue des Lilas, Paris 19e</div>
+          <div class="cdates">
+            <span>📅 Début : 14 mai</span>
+            <span>🏁 Fin prévue : 16 mai</span>
+          </div>
+        </div>
+      </div>
+      <div class="cbody">
+        <div class="icard">
+          <div class="ictitle">Détails</div>
+          <div class="irow"><span class="irlbl">Client</span><span class="irval">M. Jean Dumont</span></div>
+          <div class="irow"><span class="irlbl">Travaux</span><span class="irval">Robinetterie cuisine</span></div>
+          <div class="irow"><span class="irlbl">Montant devis</span><span class="irval" style="color:var(--green);font-size:16px">2 340 €</span></div>
+          <div class="irow"><span class="irlbl">Statut paiement</span><span class="irval" style="color:var(--orange)">Facture non envoyée</span></div>
+        </div>
+        <div class="icard">
+          <div class="ictitle">Avancement</div>
+          <div class="prog-wrap">
+            <div class="prog-lbl"><span>Progression</span><span id="prog-pct">85%</span></div>
+            <div class="prog-track"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+          </div>
+          <div class="cklist">
+            <div class="ckitem" onclick="toggleCheck(this)">
+              <div class="ckbox done">✓</div><span class="cklbl done">Dépose ancienne robinetterie</span>
+            </div>
+            <div class="ckitem" onclick="toggleCheck(this)">
+              <div class="ckbox done">✓</div><span class="cklbl done">Pose robinet cuisine</span>
+            </div>
+            <div class="ckitem" onclick="toggleCheck(this)">
+              <div class="ckbox done">✓</div><span class="cklbl done">Test étanchéité</span>
+            </div>
+            <div class="ckitem" onclick="toggleCheck(this)">
+              <div class="ckbox"></div><span class="cklbl">Nettoyage et finitions</span>
+            </div>
+            <div class="ckitem" onclick="toggleCheck(this)">
+              <div class="ckbox"></div><span class="cklbl">Signature bon d'intervention</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <button class="bigbtn" onclick="sendFacture()">🧾 Générer et envoyer la facture</button>
+      <div style="height:8px"></div>
+    </div>
+  </div>
+ 
+  <!-- ══════════════════════════════
+       IMPAYÉS
+  ══════════════════════════════ -->
+  <div class="screen" id="s-impaye">
+    <div class="thead">
+      <button class="tback" onclick="go('s-home')">‹ Accueil</button>
+      <span class="ttitle">Impayés</span>
+      <span style="width:70px"></span>
+    </div>
+    <div class="scroll">
+      <div class="imphero">
+        <div class="imptlbl">Total à encaisser</div>
+        <div class="imptval">3 240 €</div>
+        <div class="imptsub">3 factures en retard · Relances automatiques activées</div>
+      </div>
+      <div class="implist">
+        <div class="impcard">
+          <div class="impcard-top">
+            <div><div class="impname">M. Leblanc</div><div class="impdesc">Facture #089 · Rénovation WC</div></div>
+            <div><div class="impmnt">1 240 €</div><div class="impdate late-r">32 jours de retard</div></div>
+          </div>
+          <div class="impbtns">
+            <button class="impbtn p" onclick="sendRelance('Leblanc','1 240')">✉️ Envoyer relance</button>
+            <button class="impbtn g" onclick="toast('📞 Numéro Leblanc : 06 12 34 56 78')">📞 Appeler</button>
+          </div>
+        </div>
+        <div class="impcard">
+          <div class="impcard-top">
+            <div><div class="impname">SCI Normandie</div><div class="impdesc">Facture #085 · Chauffe-eau</div></div>
+            <div><div class="impmnt">1 600 €</div><div class="impdate late-r">18 jours de retard</div></div>
+          </div>
+          <div class="impbtns">
+            <button class="impbtn p" onclick="sendRelance('SCI Normandie','1 600')">✉️ Envoyer relance</button>
+            <button class="impbtn g" onclick="toast('📞 Numéro SCI : 01 45 67 89 00')">📞 Appeler</button>
+          </div>
+        </div>
+        <div class="impcard">
+          <div class="impcard-top">
+            <div><div class="impname">M. Girard</div><div class="impdesc">Facture #087 · Fuite urgente</div></div>
+            <div><div class="impmnt">400 €</div><div class="impdate late-o">5 jours de retard</div></div>
+          </div>
+          <div class="impbtns">
+            <button class="impbtn p" onclick="sendRelance('Girard','400')">✉️ Envoyer relance</button>
+            <button class="impbtn g" onclick="toast('📞 Numéro Girard : 06 98 76 54 32')">📞 Appeler</button>
+          </div>
+        </div>
+      </div>
+      <div style="height:16px"></div>
+    </div>
+  </div>
+ 
+  <!-- RELANCE PREVIEW -->
+  <div class="screen" id="s-relance">
+    <div class="thead">
+      <button class="tback" onclick="go('s-impaye')">‹ Impayés</button>
+      <span class="ttitle">Relance rédigée</span>
+      <span style="width:70px"></span>
+    </div>
+    <div class="scroll">
+      <div style="margin:14px 14px 0;background:#18170F;border-radius:18px;padding:13px 15px;display:flex;gap:10px;align-items:center">
+        <div style="background:var(--green);color:white;font-size:9px;font-weight:800;padding:3px 8px;border-radius:5px;letter-spacing:1px;text-transform:uppercase;flex-shrink:0">IA</div>
+        <div style="color:rgba(255,255,255,0.85);font-size:13px;line-height:1.4">Email rédigé automatiquement · Vérifiez avant d'envoyer</div>
+      </div>
+      <div style="margin:10px 14px;background:var(--white);border-radius:18px;overflow:hidden;border:1.5px solid var(--border)">
+        <div style="padding:14px 16px;border-bottom:1px solid var(--border)">
+          <div style="font-size:10px;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:0.6px;margin-bottom:5px">Destinataire</div>
+          <div style="font-size:14px;font-weight:800" id="relance-to"></div>
+          <div style="font-size:12px;color:var(--muted);margin-top:2px" id="relance-email"></div>
+        </div>
+        <div style="padding:14px 16px;border-bottom:1px solid var(--border);background:var(--bg)">
+          <div style="font-size:10px;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:0.6px;margin-bottom:4px">Objet</div>
+          <div style="font-size:13px;font-weight:700;color:var(--text)" id="relance-objet"></div>
+        </div>
+        <div style="padding:18px 16px;font-size:14px;line-height:1.8;color:var(--text);white-space:pre-line" id="relance-body"></div>
+      </div>
+      <div style="padding:0 14px;display:flex;flex-direction:column;gap:9px">
+        <button class="bigbtn" style="margin:0;width:100%;border-radius:var(--rs)" id="relance-send-btn" onclick="confirmRelance()">✉️ Envoyer cet email</button>
+        <button class="rbtn ghost" style="border-radius:var(--rs);padding:14px;font-size:14px;font-weight:700;cursor:pointer;font-family:Outfit;border:1.5px solid var(--border);background:var(--white);color:var(--text);width:100%;display:flex;align-items:center;justify-content:center" onclick="go('s-impaye')">✏️ Modifier · Annuler</button>
+      </div>
+      <div style="height:20px"></div>
+    </div>
+  </div>
+ 
+  <!-- BOTTOM NAV -->
+  <div class="bnav">
+    <button class="ntab on" id="tab-home" onclick="go('s-home')">
+      <div class="ntab-ico">🏠</div>
+      <div class="ntab-lbl">Accueil</div>
+    </button>
+    <button class="ntab" id="tab-calendar" onclick="go('s-calendar')">
+      <div class="ntab-ico">📅</div>
+      <div class="ntab-lbl">Agenda</div>
+    </button>
+    <button class="ntab" id="tab-emails" onclick="go('s-emails')">
+      <div class="ntab-ico">✉️<span class="nbadge">5</span></div>
+      <div class="ntab-lbl">Mails</div>
+    </button>
+    <button class="ntab" id="tab-impaye" onclick="go('s-impaye')">
+      <div class="ntab-ico">⚠️</div>
+      <div class="ntab-lbl">Impayés</div>
+    </button>
+  </div>
+ 
+  <!-- TOAST -->
+  <div class="toast" id="toast">
+    <span class="toast-ico" id="toast-ico">✅</span>
+    <span id="toast-msg">Message</span>
+  </div>
+</div>
+ 
+<!-- ══════════ IA REPLY SCREEN (injection dynamique) ══════════ -->
+ 
+<script>
+// ── CLOCK
+function updateClock(){
+  const now=new Date();
+  document.getElementById('clock').textContent=
+    now.getHours().toString().padStart(2,'0')+':'+
+    now.getMinutes().toString().padStart(2,'0');
+}
+updateClock();
+setInterval(updateClock,30000);
+ 
+// ── SCREENS
+const screens={
+  'home':'s-home','s-home':'s-home',
+  'calendar':'s-calendar','s-calendar':'s-calendar',
+  'emails':'s-emails','s-emails':'s-emails',
+  'email-detail':'s-email-detail','s-email-detail':'s-email-detail',
+  'chantier':'s-chantier','s-chantier':'s-chantier',
+  'impaye':'s-impaye','s-impaye':'s-impaye',
+  'relance':'s-relance','s-relance':'s-relance'
+};
+const tabs={'s-home':'tab-home','s-calendar':'tab-calendar','s-emails':'tab-emails','s-impaye':'tab-impaye'};
+ 
+let currentEmail='leblanc';
+ 
+function go(screenId, param){
+  const sid=screens[screenId]||screenId;
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(sid).classList.add('active');
+  document.querySelectorAll('.ntab').forEach(t=>t.classList.remove('on'));
+  if(tabs[sid]) document.getElementById(tabs[sid]).classList.add('on');
+  if(sid==='s-email-detail' && param){ currentEmail=param; renderEmail(param); }
+  window.scrollTo&&window.scrollTo(0,0);
+}
+ 
+// ── EMAIL CONTENT
+const emails={
+  leblanc:{
+    tag:'tu', tagTxt:'Urgent', from:'M. Leblanc · leblanc.pierre@gmail.com',
+    subject:'Contestation facture #089',
+    body:`<p>Bonjour Martin,</p>
+    <p>Je reviens vers vous concernant la facture #089 d'un montant de 1 240 €. Je souhaite contester le montant facturé pour les joints et la main-d'œuvre.</p>
+    <p>Pouvez-vous me renvoyer le détail du devis initial afin que je puisse comparer les deux documents ?</p>
+    <p>Cordialement,<br>Pierre Leblanc</p>`,
+    ia:`M. Leblanc a signé et accepté le devis #089 le 12 mars. J'ai préparé une réponse avec le PDF du devis en pièce jointe pour clore la contestation. Vous pouvez l'envoyer en 1 clic.`,
+    btn1:'✉️ Envoyer la réponse IA',
+    btn2:'✏️ Modifier avant d\'envoyer',
+    action1:()=>{ toast('✅ Réponse envoyée à M. Leblanc avec le devis #089 en PDF'); markRead('leblanc'); },
+    action2:()=>toast('📝 Brouillon ouvert — modifiez puis envoyez')
+  },
+  rousseau:{
+    tag:'td', tagTxt:'Devis', from:'Mme Rousseau · c.rousseau@gmail.com',
+    subject:'Question sur le devis salle de bain',
+    body:`<p>Bonjour Martin,</p>
+    <p>Merci pour le devis. J'aurais une question : est-ce que le prix de 3 200 € inclut bien la pose du receveur en plus de la robinetterie ?</p>
+    <p>Si oui, je suis prête à accepter et vous donner le feu vert rapidement.</p>
+    <p>Bonne journée,<br>Claire Rousseau</p>`,
+    ia:`Oui, la pose du receveur est incluse (ligne 3 du devis #088). J'ai préparé une réponse de confirmation courte pour débloquer l'accord immédiatement.`,
+    btn1:'✉️ Confirmer et débloquer le devis',
+    btn2:'📄 Voir le devis #088 complet',
+    action1:()=>{ toast('✅ Confirmation envoyée · Mme Rousseau accepte le devis 3 200 €'); },
+    action2:()=>toast('📄 Devis #088 — Rousseau · Salle de bain · 3 200 €')
+  },
+  devis:{
+    tag:'td', tagTxt:'Devis', from:'Garage Automotive · contact@garageauto-idf.fr',
+    subject:'Demande d\'intervention plomberie',
+    body:`<p>Bonjour,</p>
+    <p>Nous aurions besoin d'une intervention pour remplacer l'ensemble de notre installation de plomberie dans notre local de 200 m² (Montreuil, 93100).</p>
+    <p>Pouvez-vous nous faire parvenir un devis rapidement ? Nous sommes disponibles dès cette semaine.</p>
+    <p>Cordialement,<br>Service technique — Garage Automotive</p>`,
+    ia:`J'ai rédigé un devis estimatif pour ce type d'installation (200m², local commercial). Montant estimé : 4 800 – 6 200 €. Voulez-vous que je génère le devis PDF complet ?`,
+    btn1:'🧾 Générer le devis IA (PDF)',
+    btn2:'📅 Proposer un RDV de visite',
+    action1:()=>generateDevis(),
+    action2:()=>toast('📅 Proposition de RDV envoyée · Garage Automotive · Cette semaine')
+  }
+};
+ 
+function renderEmail(key){
+  const e=emails[key];
+  const scroll=document.getElementById('email-scroll');
+  scroll.innerHTML=`
+    <div class="edetail-head">
+      <div class="edetail-subj">${e.subject}</div>
+      <div class="edetail-from">De : ${e.from} · Auj.</div>
+    </div>
+    <div class="edetail-body">${e.body}</div>
+    <div class="ia-bubble" id="ia-bubble-wrap">
+      <span class="iab-pill">IA</span>
+      <div class="iab-text">
+        <div class="iab-typing" id="ia-typing"><span></span><span></span><span></span></div>
+        <div id="ia-reply-text" style="display:none">${e.ia}</div>
+      </div>
+    </div>
+    <div class="reply-btns" id="reply-btns" style="opacity:0;transform:translateY(8px);transition:all 0.35s ease">
+      <button class="rbtn" id="rbtn1" onclick="emailActions['${key}'].action1()">
+        <span class="rbtn-spinner" id="spin1"></span>
+        ${e.btn1}
+      </button>
+      <button class="rbtn ghost" onclick="emailActions['${key}'].action2()">${e.btn2}</button>
+    </div>
+    <div style="height:16px"></div>`;
+  // store actions
+  window.emailActions={};
+  window.emailActions[key]={action1:e.action1,action2:e.action2};
+  // animate IA typing
+  setTimeout(()=>{
+    document.getElementById('ia-typing').style.display='none';
+    document.getElementById('ia-reply-text').style.display='block';
+    const btns=document.getElementById('reply-btns');
+    btns.style.opacity='1';btns.style.transform='translateY(0)';
+  },1400);
+}
+ 
+function markRead(key){
+  // Mark email card as read
+  document.querySelectorAll('.mcard').forEach(c=>{
+    if(c.getAttribute('onclick')&&c.getAttribute('onclick').includes(key))
+      c.classList.remove('unread');
+  });
+  // update badge
+  const badge=document.querySelector('.nbadge');
+  if(badge){ const n=parseInt(badge.textContent)-1; badge.textContent=n; if(n<=0)badge.style.display='none'; }
+}
+ 
+// ── GENERATE DEVIS (IA réelle)
+function generateDevis(){
+  const btn=document.getElementById('rbtn1');
+  const spin=document.getElementById('spin1');
+  if(!btn)return;
+  btn.disabled=true;
+  btn.innerHTML='<span class="rbtn-spinner" id="spin1" style="display:block;animation:spin 0.7s linear infinite"></span> L\'IA rédige votre devis...';
+  setTimeout(()=>{
+    const text=`Déplacement + diagnostic plomberie : 280 € HT
+Remplacement réseau plomberie local 200 m² : 3 900 € HT
+Fournitures et raccords : 780 € HT
+Tests, mise en service et nettoyage : 420 € HT
+ 
+Total HT : 5 380 €
+TVA 10% : 538 €
+Total TTC : 5 918 €
+ 
+Délai estimé : 3 à 5 jours ouvrés.
+Note : devis estimatif à confirmer après visite technique.`;
+    const bubble=document.getElementById('ia-reply-text');
+    if(bubble){
+      bubble.innerHTML='<strong style="color:white">Devis généré :</strong><br><br>'+text.replace(/\n/g,'<br>');
+    }
+    btn.innerHTML='📤 Envoyer le devis par email';
+    btn.disabled=false;
+    btn.onclick=()=>toast('✅ Devis envoyé à Garage Automotive · PDF joint');
+  },1500);
+}
+ 
+// ── RELANCE
+const relanceData={
+  'Leblanc':   {email:'leblanc.pierre@gmail.com',   facture:'#089', desc:'Rénovation WC'},
+  'SCI Normandie':{email:'contact@sci-normandie.fr', facture:'#085', desc:'Chauffe-eau'},
+  'Girard':    {email:'m.girard93@gmail.com',        facture:'#087', desc:'Fuite urgente'}
+};
+ 
+function sendRelance(nom, montant){
+  // Affiche un mini loader sur le bouton cliqué
+  toast('⏳ L\'IA rédige la relance...');
+  setTimeout(()=>{
+    const d=relanceData[nom]||{email:'client@email.fr',facture:'',desc:''};
+    const objet=`Relance amiable — Facture ${d.facture} impayée (${montant} €)`;
+    const corps=`Bonjour,
+ 
+Sauf erreur de notre part, la facture ${d.facture} d'un montant de ${montant} € correspondant aux travaux "${d.desc}" reste impayée à ce jour.
+ 
+Nous vous remercions de bien vouloir procéder au règlement dans un délai de 5 jours ouvrés.
+ 
+Sans retour de votre part dans ce délai, nous nous verrons contraints d'appliquer des pénalités de retard conformément à nos conditions générales.
+ 
+Restant disponible pour tout échange,
+Martin Dupré — Plomberie Dupré
+📞 06 12 34 56 78`;
+ 
+    document.getElementById('relance-to').textContent=nom;
+    document.getElementById('relance-email').textContent=d.email;
+    document.getElementById('relance-objet').textContent=objet;
+    document.getElementById('relance-body').textContent=corps;
+    // stocker pour l'envoi
+    window._relanceNom=nom;
+    go('s-relance');
+  },1200);
+}
+ 
+function confirmRelance(){
+  const btn=document.getElementById('relance-send-btn');
+  btn.textContent='⏳ Envoi en cours...';
+  btn.disabled=true;
+  setTimeout(()=>{
+    go('s-impaye');
+    toast('✅ Relance envoyée à '+window._relanceNom);
+  },1000);
+}
+ 
+// ── SEND FACTURE
+function sendFacture(){
+  toast('🧾 Facture 2 340 € générée et envoyée à M. Dumont !');
+}
+ 
+// ── TOGGLE CHECK
+function toggleCheck(el){
+  const box=el.querySelector('.ckbox');
+  const lbl=el.querySelector('.cklbl');
+  const done=box.classList.toggle('done');
+  box.textContent=done?'✓':'';
+  lbl.classList.toggle('done',done);
+  // update progress
+  const checks=document.querySelectorAll('#s-chantier .ckbox');
+  const doneCount=[...checks].filter(c=>c.classList.contains('done')).length;
+  const pct=Math.round(doneCount/checks.length*100);
+  document.getElementById('prog-pct').textContent=pct+'%';
+  document.getElementById('prog-fill').style.width=pct+'%';
+}
+ 
+// ── FILTER MAILS
+function filterMails(btn, cat){
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));
+  btn.classList.add('on');
+  document.querySelectorAll('.mcard').forEach(c=>{
+    c.style.display=(cat==='all'||c.dataset.cat===cat)?'flex':'none';
+  });
+}
+ 
+// ── TOAST
+let toastTimer;
+function toast(msg){
+  clearTimeout(toastTimer);
+  const t=document.getElementById('toast');
+  const m=document.getElementById('toast-msg');
+  const i=document.getElementById('toast-ico');
+  const ico=msg.match(/^(✅|⚠️|📅|📄|📞|📝|📦|✉️|🧾|💶|⏳|🔴)/);
+  i.textContent=ico?ico[0]:'✅';
+  m.textContent=msg.replace(/^(✅|⚠️|📅|📄|📞|📝|📦|✉️|🧾|💶|⏳|🔴)\s*/,'');
+  t.classList.add('show');
+  toastTimer=setTimeout(()=>t.classList.remove('show'),3500);
+}
+ 
+// ── NOTIFICATIONS AUTOMATIQUES
+const notifs=[
+  {delay:4000, icon:'✉️', title:'Nouveau mail', sub:'M. Leblanc – Contestation facture', screen:'s-emails'},
+  {delay:12000, icon:'⚠️', title:'Impayé — 32 jours', sub:'M. Leblanc · 1 240 € · Relance recommandée', screen:'s-impaye'},
+  {delay:22000, icon:'💶', title:'Paiement reçu', sub:'M. Fontaine vous a réglé 1 850 €', screen:null},
+  {delay:34000, icon:'📅', title:'Rappel RDV dans 1h', sub:'Mme Rousseau · Vincennes · 14h30', screen:'s-calendar'},
+  {delay:46000, icon:'📄', title:'Devis accepté !', sub:'M. Bernard a signé le devis #091', screen:null},
+];
+ 
+function showNotif(n){
+  const el=document.getElementById('notif');
+  document.getElementById('notif-icon').textContent=n.icon;
+  document.getElementById('notif-title').textContent=n.title;
+  document.getElementById('notif-sub').textContent=n.sub;
+  el.classList.add('show');
+  el.onclick=n.screen?()=>{closeNotif();go(n.screen);}:closeNotif;
+  setTimeout(closeNotif,4500);
+}
+function closeNotif(){document.getElementById('notif').classList.remove('show')}
+notifs.forEach(n=>setTimeout(()=>showNotif(n),n.delay));
+ 
+// ── INIT progress bar animation
+setTimeout(()=>{
+  const pf=document.getElementById('prog-fill');
+  if(pf)pf.style.width='85%';
+},400);
+</script>
+</body>
+</html>
